@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一年级汉字魔法乐园 🎒</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter & Noto Sans SC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Hanzi Writer CDN for Stroke Animations & Quizzes -->
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', 'Inter', sans-serif;
+            background-color: #f0fdf4; /* Light pleasant pastel green */
+        }
+        /* Custom scrollbar for friendly look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bbf7d0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #86efac;
+        }
+        /* Cute bouncing animation */
+        @keyframes gentle-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .bounce-hover:hover {
+            animation: gentle-bounce 1s infinite ease-in-out;
+        }
+        /* Elegant sidebar shadow */
+        .sidebar-shadow {
+            box-shadow: 4px 0 20px rgba(16, 185, 129, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row text-slate-800">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-full md:w-80 shrink-0 bg-white border-b-4 md:border-b-0 md:border-r-4 border-emerald-400 p-6 flex flex-col justify-between gap-6 md:sticky md:top-0 md:h-screen overflow-y-auto sidebar-shadow z-30">
+        <div class="space-y-6">
+            <!-- App Logo Header -->
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">🎒</span>
+                <div>
+                    <h1 class="text-xl font-black text-emerald-600 tracking-wide">一年级汉字魔法乐园</h1>
+                    <p class="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">让课文动起来，生字变好玩！</p>
+                </div>
+            </div>
+
+            <!-- Quick Lesson Selection Widget -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 shadow-sm space-y-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🌟</span>
+                    <span class="text-xs text-amber-600 font-bold uppercase">当前在学课程</span>
+                </div>
+                <h2 id="current-lesson-title" class="text-sm font-bold text-amber-800 line-clamp-1">一、笑声回来了</h2>
+                <div class="pt-1">
+                    <select id="lesson-selector" onchange="handleLessonChange()" class="w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+            </div>
+
+            <hr class="border-emerald-100">
+
+            <!-- Tab Menu Buttons (Repositioned to the Left) -->
+            <nav class="flex flex-col gap-2.5">
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider pl-2">教学大纲魔法步骤</span>
+                
+                <button onclick="switchTab('reading')" id="tab-reading" class="tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-400/30 shadow-sm transition-all flex items-center gap-3 bounce-hover">
+                    <span class="text-lg shrink-0">📖</span>
+                    <span>1. 课文朗读</span>
+                </button>
+                
+                <button onclick="switchTab('vocabulary')" id="tab-vocabulary" class="tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-slate-600 border-2 border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition-all flex items-center gap-3">
+                    <span class="text-lg shrink-0">🔍</span>
+                    <span>2. 认读生字</span>
+                </button>
+                
+                <button onclick="switchTab('writing')" id="tab-writing" class="tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-slate-600 border-2 border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition-all flex items-center gap-3">
+                    <span class="text-lg shrink-0">✍️</span>
+                    <span>3. 我会写字</span>
+                </button>
+                
+                <button onclick="switchTab('teacher')" id="tab-teacher" class="tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-slate-600 border-2 border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition-all flex items-center gap-3">
+                    <span class="text-lg shrink-0">⚙️</span>
+                    <span>教师魔术工坊</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer widget -->
+        <div class="hidden md:block bg-gradient-to-tr from-emerald-50 to-teal-50 rounded-2xl p-4 border border-emerald-100/50 text-center">
+            <span class="text-2xl block mb-1">🧙‍♂️</span>
+            <p class="text-[10px] font-bold text-emerald-800">一年级专属生字卡系统</p>
+            <p class="text-[9px] text-slate-400 mt-0.5">支持大屏投影与触屏书空</p>
+        </div>
+    </aside>
+
+    <!-- Main Content Panel (Right Side) -->
+    <main class="flex-grow p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+
+        <!-- ==================== TAB 1: READING SECTION ==================== -->
+        <section id="section-reading" class="tab-content block space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left panel: Text Display & Recording -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border-4 border-emerald-100 p-6 shadow-md">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-50 pb-4 mb-6">
+                        <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>📖</span> 第一步：课文互动朗读廊
+                        </h3>
+                        <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full">点击小喇叭，跟着AI读</span>
+                    </div>
+
+                    <!-- Interactive text lines container -->
+                    <div id="reading-lines-container" class="space-y-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right panel: Quick Guide & Class Audio Pool -->
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl p-6 text-white shadow-md relative overflow-hidden">
+                        <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl">📖</div>
+                        <h4 class="text-lg font-bold mb-2 flex items-center gap-2">
+                            <span>💡</span> 老师教学小贴士
+                        </h4>
+                        <ul class="text-xs space-y-2.5 opacity-95 leading-relaxed">
+                            <li class="flex items-start gap-2">
+                                <span class="bg-white/25 rounded-full p-0.5 mt-0.5 text-[10px]">✔</span>
+                                <span>点击每一句课文旁的<b>“读给学生听”</b>，可由 AI 引导标准汉字发音。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="bg-white/25 rounded-full p-0.5 mt-0.5 text-[10px]">✔</span>
+                                <span>鼓励全班或小组按下<b>“录音”</b>进行全班朗读挑战，支持回放对比。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="bg-white/25 rounded-full p-0.5 mt-0.5 text-[10px]">✔</span>
+                                <span>学习完毕后，前往左侧第二部分“认读生字”开始寻找生字游戏！</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Audio Records Library -->
+                    <div class="bg-white rounded-3xl border-4 border-slate-100 p-6 shadow-md">
+                        <h4 class="text-md font-bold text-slate-700 mb-4 flex items-center gap-2">
+                            <span>🎤</span> 课堂朗读声音库
+                        </h4>
+                        <div id="class-voice-library" class="space-y-3 text-slate-500 text-xs">
+                            <div class="text-center py-6 text-slate-400">
+                                <span class="text-3xl block mb-2">🐾</span>
+                                还没有录音记录哦，快去上面对准句子录一个吧！
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: VOCABULARY SECTION ==================== -->
+        <section id="section-vocabulary" class="tab-content hidden space-y-8">
+            <!-- Part A: Word Detail Learn Slider -->
+            <div class="bg-white rounded-3xl border-4 border-amber-100 p-6 shadow-md">
+                <div class="flex items-center justify-between border-b-2 border-amber-50 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>🔍</span> 第一步：生字认读大本营 (字-构词-例句)
+                    </h3>
+                    <span id="vocab-progress" class="text-sm font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full">加载中 0 / 0</span>
+                </div>
+
+                <!-- Slider main container -->
+                <div class="max-w-3xl mx-auto py-4">
+                    <div class="flex flex-col md:flex-row items-center gap-8 justify-center">
+                        <!-- Big Word Card with pinyin -->
+                        <div class="flex flex-col items-center">
+                            <div class="bg-amber-50/50 border-4 border-amber-300 w-44 h-44 rounded-3xl flex flex-col items-center justify-center shadow-inner relative select-none">
+                                <!-- Pinyin top -->
+                                <span id="vocab-card-pinyin" class="text-2xl font-black text-rose-500 tracking-wider absolute top-4">kāi</span>
+                                <!-- Character center -->
+                                <span id="vocab-card-char" class="text-7xl font-black text-slate-800 mt-6">开</span>
+                                <!-- Sound play trigger -->
+                                <button onclick="speakVocabActive()" class="absolute bottom-3 right-3 bg-white hover:bg-rose-50 text-rose-500 w-10 h-10 rounded-full flex items-center justify-center shadow-md border border-rose-100 transition-transform active:scale-95">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Explanations layout -->
+                        <div class="flex-grow space-y-4 w-full">
+                            <div class="bg-rose-50/50 rounded-2xl p-4 border border-rose-100">
+                                <span class="text-xs bg-rose-200 text-rose-800 font-black px-2 py-0.5 rounded-full">🎈 构词推荐</span>
+                                <p id="vocab-card-phrase" class="text-2xl font-black text-slate-800 mt-2">门开、开始、开心</p>
+                            </div>
+                            <div class="bg-teal-50/50 rounded-2xl p-4 border border-teal-100">
+                                <span class="text-xs bg-teal-200 text-teal-800 font-black px-2 py-0.5 rounded-full">✍ 简单例句</span>
+                                <p id="vocab-card-sentence" class="text-md font-bold text-slate-700 mt-2">门开了，小狗跑了出来。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation controls -->
+                    <div class="flex items-center justify-between mt-8 border-t border-slate-100 pt-6">
+                        <button onclick="prevVocab()" id="btn-prev-vocab" class="px-5 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 font-black hover:bg-slate-50 transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> 上一个字
+                        </button>
+                        <button onclick="nextVocab()" id="btn-next-vocab" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black shadow-md transition-colors flex items-center gap-2">
+                            下一个生字 <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part B: 4x4 Grid Game -->
+            <div class="bg-gradient-to-br from-violet-100 to-indigo-100 rounded-3xl border-4 border-violet-200 p-6 shadow-md relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 opacity-10 text-9xl">🎮</div>
+                <div class="border-b-2 border-violet-200/50 pb-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-indigo-900 flex items-center gap-2">
+                            <span>🎮</span> 第二步：魔法 4x4 找字小游戏！
+                        </h3>
+                        <p class="text-xs text-indigo-700 mt-0.5 font-medium">听声音，在网格中找出正确的字词。加油冲击满分！</p>
+                    </div>
+                    <!-- Game score and indicators -->
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white/80 border border-violet-200 px-4 py-1.5 rounded-2xl text-xs font-bold text-indigo-900 shadow-sm">
+                            得分: <span id="game-score" class="text-md text-emerald-600 font-black">0</span> / 10
+                        </div>
+                        <div class="bg-white/80 border border-violet-200 px-4 py-1.5 rounded-2xl text-xs font-bold text-indigo-900 shadow-sm">
+                            第 <span id="game-round" class="text-md text-indigo-600 font-black">1</span> 题
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game play desk -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
+                    <!-- Instructions and controls -->
+                    <div class="md:col-span-2 space-y-4">
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-violet-200">
+                            <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded-full block w-max">指令喇叭</span>
+                            <!-- Listen voice big button -->
+                            <div class="mt-4 flex flex-col items-center">
+                                <button onclick="replayGameAudio()" class="w-20 h-20 bg-gradient-to-tr from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95 animate-pulse">
+                                    <i class="fa-solid fa-volume-high text-3xl"></i>
+                                </button>
+                                <span class="text-xs text-indigo-800 font-bold mt-2">点击播放挑战生字读音</span>
+                            </div>
+                        </div>
+
+                        <!-- Reset / Start buttons -->
+                        <div class="flex gap-2">
+                            <button onclick="startNewGame()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-2xl font-black shadow-md transition-colors text-xs">
+                                🔄 重新开始挑战
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4x4 grid board -->
+                    <div class="md:col-span-3">
+                        <div class="bg-white border-4 border-violet-300 p-4 rounded-3xl shadow-lg">
+                            <div id="game-grid-container" class="grid grid-cols-4 gap-3">
+                                <!-- 16 word blocks populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: WRITING SECTION ==================== -->
+        <section id="section-writing" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border-4 border-rose-100 p-6 shadow-md">
+                <div class="flex items-center justify-between border-b-2 border-rose-50 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>✍️</span> 第三步：我会写字 (部首标红 • 笔顺演示 • 屏幕书空)
+                    </h3>
+                    <span class="text-xs bg-rose-100 text-rose-800 font-bold px-2.5 py-1 rounded-full">田字格标准辅助线</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Left: selector for active writing character -->
+                    <div class="lg:col-span-3 space-y-3">
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">请选择要练习的字</span>
+                        <div id="writing-char-list" class="grid grid-cols-2 gap-2">
+                            <!-- Dynamic writing list characters buttons -->
+                        </div>
+                    </div>
+
+                    <!-- Center: Hanzi Writer Canvas area -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center p-4 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl">
+                        <!-- Custom Hanzi Container -->
+                        <div id="stroke-canvas-container" class="relative">
+                            <!-- Container for Hanzi Writer will be injected here -->
+                        </div>
+
+                        <!-- Writing info box -->
+                        <div class="mt-4 text-center space-y-1">
+                            <p class="text-[11px] text-slate-500">红色标注的笔顺为该生字的<b>部首</b></p>
+                            <div class="flex gap-2 justify-center mt-2">
+                                <button onclick="triggerStrokeAnimate()" class="bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-play"></i> 播放笔顺
+                                </button>
+                                <button onclick="triggerStrokeLoop()" class="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-repeat"></i> 连续演示
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Screen Tracing Practice & instructions -->
+                    <div class="lg:col-span-4 bg-gradient-to-br from-rose-50 to-amber-50 rounded-3xl p-6 border border-rose-100 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs bg-rose-200 text-rose-800 font-bold px-2 py-0.5 rounded-full">✏️ 屏幕书空模式</span>
+                            <h4 class="text-lg font-bold text-slate-800 mt-2">亲自动手写一写</h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                点击下方的<b>“开始屏幕书空”</b>，并在左侧田字格中用手指或鼠标按正确的笔画笔顺跟着红线进行描红。系统会自动判定书写笔顺是否正确哦！
+                            </p>
+                        </div>
+
+                        <div class="space-y-2 mt-6">
+                            <button onclick="startTracingMode()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-2xl font-black shadow-md transition-all text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-pen-nib"></i> 开始屏幕书空
+                            </button>
+                            <button onclick="resetWritingCharacter()" class="w-full bg-white hover:bg-slate-50 text-slate-700 py-2.5 border border-slate-200 rounded-2xl font-bold transition-all text-[11px]">
+                                🧹 清理重来 / 重新教学
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: TEACHER DASHBOARD ==================== -->
+        <section id="section-teacher" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl border-4 border-emerald-100 p-6 shadow-md">
+                <div class="border-b-2 border-emerald-50 pb-4 mb-6">
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>⚙️</span> 教师魔术工坊 (支持多页上传 & 数据库管理)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">您可以通过设备拍照或直接上传语文课本照片。<b>支持 1 到 3 张图片合并上传</b>（如课文有多页）。AI（搭载 Gemini API）将一键自动顺序分析、合并提取并生成新课程结构！</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Photo upload panel -->
+                    <div class="border-2 border-dashed border-emerald-200 rounded-3xl p-6 bg-emerald-50/20 hover:bg-emerald-50/40 transition-colors flex flex-col items-center justify-center text-center relative min-h-[300px]">
+                        <input type="file" id="ocr-image-input" accept="image/*" multiple class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleMultipleImagesSelected(event)">
+                        
+                        <div id="upload-prompt" class="space-y-4">
+                            <span class="text-6xl">📸</span>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-700">拍摄课本照片 或 从本地上传</h4>
+                                <p class="text-xs text-slate-400 mt-1">支持 1-3 张图片，支持同时多选或追加上传</p>
+                            </div>
+                            <span class="inline-block bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-md cursor-pointer">浏览并上传</span>
+                        </div>
+
+                        <!-- Preview panel for multiple images -->
+                        <div id="image-preview-container" class="hidden w-full flex flex-col items-center space-y-4">
+                            <!-- Previews Grid List -->
+                            <div id="previews-grid-list" class="flex flex-wrap gap-3 justify-center">
+                                <!-- Thumbnails dynamically loaded here -->
+                            </div>
+
+                            <!-- Add More Button (hidden when 3 files are loaded) -->
+                            <div id="add-more-trigger" class="relative group border-2 border-dashed border-emerald-300 bg-white rounded-xl w-24 h-24 flex flex-col items-center justify-center cursor-pointer hover:bg-emerald-50/50 transition-colors">
+                                <input type="file" id="ocr-image-input-more" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleMultipleImagesSelected(event)">
+                                <span class="text-2xl text-emerald-500 font-bold">+</span>
+                                <span class="text-[10px] text-emerald-600 font-bold">追加页面</span>
+                            </div>
+
+                            <div class="flex gap-2 pt-2 z-10">
+                                <button id="ai-submit-btn" onclick="triggerAIOcr()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all flex items-center gap-1">
+                                    🚀 AI 一键合并提取
+                                </button>
+                                <button onclick="cancelImagePreview()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-xs transition-all">
+                                    清空重来
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lesson database listing -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-100 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-700 flex items-center gap-1.5 mb-3">
+                                <span>📚</span> 现有魔术课程一览表
+                            </h4>
+                            <div id="lesson-management-list" class="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- System settings alert / guidelines -->
+                        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 mt-4 text-[11px] text-amber-900 leading-relaxed space-y-1">
+                            <p class="font-bold flex items-center gap-1"><span>💡</span> 提示：</p>
+                            <p>所有课程将自动储存。您即使更换上课投屏用的电脑，只要刷新页面或通过云端数据库即可实时加载课件信息！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loader dialog -->
+            <div id="ai-loading-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden">
+                <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border-4 border-emerald-400 mx-4">
+                    <span class="text-6xl animate-bounce block mb-4">🧙‍♂️</span>
+                    <h3 class="text-xl font-bold text-emerald-800">AI 正在施展识字魔法...</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">正在利用 Gemini 提取图片课文，分析认读生字拼音、句式构词并重塑写字笔画。这通常需要几秒钟，请稍候！</p>
+                    <div class="mt-6 flex justify-center">
+                        <div class="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast message boxes -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 space-y-2 max-w-sm"></div>
+
+    <script>
+        // Seed lessons matching Screenshot 2026-07-17 135933.jpg layout
+        const SEED_LESSONS = [
+            {
+                id: "default-seed",
+                title: "一、笑声回来了",
+                sentences: [
+                    "门开了，",
+                    "爸爸妈妈笑着回来了。",
+                    "门开了，",
+                    "哥哥姐姐笑着回来了。",
+                    "门开了，",
+                    "全家的笑声回来了。"
+                ],
+                vocabulary: [
+                    { character: "开", pinyin: "kāi", phrase: "门开、开始、开心", sentence: "门开了，小狗跑了出去。" },
+                    { character: "爸", pinyin: "bà", phrase: "爸爸、爸妈、老爸", sentence: "我的爸爸是一位帅气的老师。" },
+                    { character: "妈", pinyin: "mā", phrase: "妈妈、爸妈、大妈", sentence: "妈妈给我做了一碗香喷喷的面条。" },
+                    { character: "笑", pinyin: "xiào", phrase: "笑着、大笑、微笑", sentence: "听到笑话后，全家人都大笑起来。" },
+                    { character: "着", pinyin: "zhe", phrase: "笑着、看着、听着", sentence: "他看着我，开心地笑了起来。" },
+                    { character: "回", pinyin: "huí", phrase: "回来、回家、回答", sentence: "太阳落山了，小鸟飞回了窝里。" },
+                    { character: "哥", pinyin: "gē", phrase: "哥哥、大哥、哥俩", sentence: "我的哥哥最喜欢踢足球了。" },
+                    { character: "姐", pinyin: "jiě", phrase: "姐姐、大姐、姐妹", sentence: "姐姐今天戴了一顶好看的小黄帽。" },
+                    { character: "全", pinyin: "quán", phrase: "全家、全部、安全", sentence: "我们全家人计划星期天去动物园。" },
+                    { character: "家", pinyin: "jiā", phrase: "家人、回家、大家", sentence: "家是世界上最温暖舒适的地方。" },
+                    { character: "的", pinyin: "de", phrase: "好的、我的、笑声", sentence: "这是我的新书包，可好看了！" },
+                    { character: "声", pinyin: "shēng", phrase: "笑声、声音、歌声", sentence: "课室里传来了同学们朗朗的读书声。" }
+                ],
+                writingCharacters: ["开", "回", "哥", "姐", "声"]
+            }
+        ];
+
+        // Active State variables
+        let lessons = [...SEED_LESSONS];
+        let currentLessonIndex = 0;
+        let activeVocabIndex = 0;
+        let selectedOcrImages = []; // Array of Base64 strings representing uploaded pages (Max 3)
+        let mediaRecorders = {}; 
+        let voiceClips = {}; 
+
+        // 4x4 Game Variables
+        let gameActiveWord = null;
+        let gameOptions = [];
+        let gameScore = 0;
+        let gameRound = 1;
+        const totalRounds = 10;
+
+        // Custom Sound synthesis
+        let audioContext = null;
+
+        // Cloud & sync configuration
+        let db = null;
+        let auth = null;
+        let appId = 'grade1-chinese-helper';
+        
+        async function initFirebaseConnection() {
+            const hasFirebase = typeof __firebase_config !== 'undefined';
+            if (hasFirebase) {
+                try {
+                    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+                    const { getAuth, signInAnonymously, signInWithCustomToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+                    const { getFirestore, collection, doc, setDoc, getDocs } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    appId = typeof __app_id !== 'undefined' ? __app_id : 'grade1-chinese-helper';
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined') {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    console.log("Firebase authenticated successfully.");
+                    await syncLessonsFromCloud();
+                } catch (e) {
+                    console.error("Firebase connection error, defaulting to local memory state:", e);
+                }
+            } else {
+                console.log("No Firebase config detected. Running in memory mode.");
+                loadLessonsFromLocalStorage();
+            }
+        }
+
+        async function syncLessonsFromCloud() {
+            if (!db) return;
+            try {
+                const { getDocs, collection } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lessons');
+                const snapshot = await getDocs(colRef);
+                const cloudLessons = [];
+                snapshot.forEach(doc => {
+                    cloudLessons.push({ id: doc.id, ...doc.data() });
+                });
+                if (cloudLessons.length > 0) {
+                    lessons = [...SEED_LESSONS, ...cloudLessons];
+                    lessons = lessons.filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i);
+                }
+            } catch (err) {
+                console.warn("Could not retrieve cloud data, fallback to local storage:", err);
+            }
+        }
+
+        function saveLessonsToLocal() {
+            localStorage.setItem('local_lessons_data_v2', JSON.stringify(lessons));
+        }
+
+        function loadLessonsFromLocalStorage() {
+            const cached = localStorage.getItem('local_lessons_data_v2');
+            if (cached) {
+                try {
+                    const parsed = JSON.parse(cached);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        lessons = parsed;
+                    }
+                } catch(e) {
+                    console.error("Error reading cache: ", e);
+                }
+            }
+        }
+
+        window.onload = async function() {
+            await initFirebaseConnection();
+            renderLessonSelector();
+            loadLesson(0);
+            startNewGame();
+        }
+
+        function renderLessonSelector() {
+            const selector = document.getElementById('lesson-selector');
+            selector.innerHTML = '';
+            lessons.forEach((l, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = l.title;
+                selector.appendChild(opt);
+            });
+            renderLessonManagementList();
+        }
+
+        function handleLessonChange() {
+            const index = parseInt(document.getElementById('lesson-selector').value, 10);
+            loadLesson(index);
+        }
+
+        function loadLesson(index) {
+            if (index < 0 || index >= lessons.length) return;
+            currentLessonIndex = index;
+            const lesson = lessons[index];
+
+            document.getElementById('current-lesson-title').textContent = lesson.title;
+            
+            // Render text lines
+            renderReadingRows(lesson);
+
+            // Reset vocabulary index
+            activeVocabIndex = 0;
+            renderVocabCard();
+
+            // Populate writing
+            renderWritingCharactersList(lesson);
+
+            // Reset Game board
+            startNewGame();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-slate-600 border-2 border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition-all flex items-center gap-3";
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn w-full px-4 py-3 rounded-2xl text-left text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-400/30 shadow-sm transition-all flex items-center gap-3 bounce-hover";
+            }
+
+            if (tabName === 'writing') {
+                const lesson = lessons[currentLessonIndex];
+                if (lesson && lesson.writingCharacters && lesson.writingCharacters.length > 0) {
+                    selectWritingCharacter(lesson.writingCharacters[0]);
+                }
+            }
+        }
+
+        function renderReadingRows(lesson) {
+            const container = document.getElementById('reading-lines-container');
+            container.innerHTML = '';
+
+            lesson.sentences.forEach((line, i) => {
+                const row = document.createElement('div');
+                row.className = "flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl bg-emerald-50/40 hover:bg-emerald-50 transition-colors border border-emerald-100 gap-3";
+                
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center font-bold text-xs shrink-0">${i+1}</span>
+                        <p class="text-xl font-bold text-slate-800 tracking-wide select-none">${line}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="speakText('${line.replace(/,/g, '，')}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all flex items-center gap-1 shadow-xs">
+                            <i class="fa-solid fa-volume-high"></i> 读给学生听
+                        </button>
+                        <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+                            <button onclick="toggleRecording(${i})" id="rec-btn-${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-microphone"></i> 录音
+                            </button>
+                            <button id="play-clip-btn-${i}" onclick="playRecordedClip(${i})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold transition-all flex items-center gap-1 cursor-not-allowed" disabled>
+                                <i class="fa-solid fa-play"></i> 听回放
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.72; // Friendly child learning rate
+                utterance.pitch = 1.15; // Cute energetic voice
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showToast("当前设备不支持TTS语音播报", "warning");
+            }
+        }
+
+        async function toggleRecording(lineIndex) {
+            const btn = document.getElementById(`rec-btn-${lineIndex}`);
+            const playBtn = document.getElementById(`play-clip-btn-${lineIndex}`);
+
+            if (mediaRecorders[lineIndex] && mediaRecorders[lineIndex].state === "recording") {
+                mediaRecorders[lineIndex].stop();
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const recorder = new MediaRecorder(stream);
+                const chunks = [];
+
+                recorder.ondataavailable = e => {
+                    if (e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const audioUrl = URL.createObjectURL(blob);
+                    voiceClips[lineIndex] = audioUrl;
+
+                    btn.innerHTML = `<i class="fa-solid fa-microphone"></i> 重新录`;
+                    btn.className = "px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all flex items-center gap-1";
+                    
+                    playBtn.disabled = false;
+                    playBtn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1 cursor-pointer";
+                    
+                    stream.getTracks().forEach(track => track.stop());
+                    showToast("朗读录制成功！🎉", "success");
+                    addToVoiceLibrary(lineIndex);
+                };
+
+                mediaRecorders[lineIndex] = recorder;
+                recorder.start();
+
+                btn.innerHTML = `<i class="fa-solid fa-stop text-white animate-pulse"></i> 录音中`;
+                btn.className = "px-2.5 py-1 rounded-lg bg-red-500 text-white text-xs font-bold transition-all flex items-center gap-1";
+            } catch (err) {
+                console.error("Audio recording setup error:", err);
+                showToast("无法获取麦克风授权", "warning");
+            }
+        }
+
+        function playRecordedClip(lineIndex) {
+            if (voiceClips[lineIndex]) {
+                const audio = new Audio(voiceClips[lineIndex]);
+                audio.play();
+            }
+        }
+
+        function addToVoiceLibrary(index) {
+            const lib = document.getElementById('class-voice-library');
+            if (lib.innerHTML.includes("还没有录音记录")) {
+                lib.innerHTML = '';
+            }
+
+            const card = document.createElement('div');
+            card.className = "bg-emerald-50/50 hover:bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl flex items-center justify-between text-xs transition-colors";
+            
+            const activeLesson = lessons[currentLessonIndex];
+            const sentenceTitle = activeLesson.sentences[index].substring(0, 10);
+            
+            card.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-sm">🎧</span>
+                    <div>
+                        <span class="font-bold text-slate-700">句${index+1}: "${sentenceTitle}..."</span>
+                        <p class="text-[10px] text-slate-400">刚刚录制</p>
+                    </div>
+                </div>
+                <button onclick="playRecordedClip(${index})" class="bg-white hover:bg-emerald-100 text-emerald-700 px-2 py-1 rounded-lg border border-emerald-100 font-bold text-[10px]">
+                    播放
+                </button>
+            `;
+            lib.prepend(card);
+        }
+
+        function renderVocabCard() {
+            const lesson = lessons[currentLessonIndex];
+            const vocab = lesson.vocabulary;
+            const progress = document.getElementById('vocab-progress');
+
+            if (!vocab || vocab.length === 0) {
+                progress.textContent = "0 / 0";
+                document.getElementById('vocab-card-char').textContent = "无";
+                document.getElementById('vocab-card-pinyin').textContent = "";
+                document.getElementById('vocab-card-phrase').textContent = "无";
+                document.getElementById('vocab-card-sentence').textContent = "无";
+                return;
+            }
+
+            progress.textContent = `${activeVocabIndex + 1} / ${vocab.length}`;
+            const activeItem = vocab[activeVocabIndex];
+
+            document.getElementById('vocab-card-char').textContent = activeItem.character;
+            document.getElementById('vocab-card-pinyin').textContent = activeItem.pinyin;
+            document.getElementById('vocab-card-phrase').textContent = activeItem.phrase;
+            document.getElementById('vocab-card-sentence').textContent = activeItem.sentence;
+
+            const prevBtn = document.getElementById('btn-prev-vocab');
+            const nextBtn = document.getElementById('btn-next-vocab');
+
+            if (activeVocabIndex === 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (activeVocabIndex === vocab.length - 1) {
+                nextBtn.innerHTML = `重头开始 🔄`;
+            } else {
+                nextBtn.innerHTML = `下一个生字 <i class="fa-solid fa-arrow-right"></i>`;
+            }
+
+            speakVocab(activeItem.character);
+        }
+
+        function prevVocab() {
+            if (activeVocabIndex > 0) {
+                activeVocabIndex--;
+                renderVocabCard();
+            }
+        }
+
+        function nextVocab() {
+            const lesson = lessons[currentLessonIndex];
+            if (activeVocabIndex < lesson.vocabulary.length - 1) {
+                activeVocabIndex++;
+                renderVocabCard();
+            } else {
+                activeVocabIndex = 0;
+                renderVocabCard();
+            }
+        }
+
+        function speakVocab(char) {
+            speakText(char);
+        }
+
+        function speakVocabActive() {
+            const lesson = lessons[currentLessonIndex];
+            const activeItem = lesson.vocabulary[activeVocabIndex];
+            if (activeItem) {
+                speakText(`${activeItem.character}，读音是 ${activeItem.pinyin}。词语：${activeItem.phrase}`);
+            }
+        }
+
+        function startNewGame() {
+            const lesson = lessons[currentLessonIndex];
+            const vocabPool = lesson.vocabulary;
+
+            if (!vocabPool || vocabPool.length < 4) {
+                return;
+            }
+
+            gameScore = 0;
+            gameRound = 1;
+            updateGameScores();
+            setupGameRound();
+        }
+
+        function setupGameRound() {
+            const lesson = lessons[currentLessonIndex];
+            const vocabPool = lesson.vocabulary;
+
+            // Pick standard correct item
+            const randIndex = Math.floor(Math.random() * vocabPool.length);
+            gameActiveWord = vocabPool[randIndex];
+
+            // Setup grid pool options (16 characters total)
+            let gridWords = [gameActiveWord.character];
+
+            const shuffledPool = [...vocabPool].sort(() => 0.5 - Math.random());
+            for (let item of shuffledPool) {
+                if (gridWords.length < 16 && item.character !== gameActiveWord.character) {
+                    gridWords.push(item.character);
+                }
+            }
+
+            const backupWords = ["开", "爸", "妈", "笑", "着", "回", "哥", "姐", "全", "家", "的", "声", "门", "了", "天", "大"];
+            let bIndex = 0;
+            while(gridWords.length < 16) {
+                const backChar = backupWords[bIndex % backupWords.length];
+                if (!gridWords.includes(backChar)) {
+                    gridWords.push(backChar);
+                }
+                bIndex++;
+            }
+
+            gameOptions = gridWords.sort(() => 0.5 - Math.random());
+            renderGameGrid();
+            replayGameAudio();
+        }
+
+        function renderGameGrid() {
+            const container = document.getElementById('game-grid-container');
+            container.innerHTML = '';
+
+            gameOptions.forEach(char => {
+                const btn = document.createElement('button');
+                btn.onclick = () => handleGameChoice(char, btn);
+                btn.className = "h-14 sm:h-16 text-2xl sm:text-3xl font-black text-slate-800 rounded-2xl bg-white hover:bg-violet-50 active:scale-95 border-2 border-violet-100 shadow-sm transition-all flex items-center justify-center select-none";
+                btn.textContent = char;
+                container.appendChild(btn);
+            });
+        }
+
+        function replayGameAudio() {
+            if (!gameActiveWord) return;
+            const usePhrase = Math.random() > 0.5;
+            if (usePhrase && gameActiveWord.phrase) {
+                const phrases = gameActiveWord.phrase.split(/[、，]/);
+                const targetPhrase = phrases[0].trim();
+                speakText(`请在十六格中，找出词语：${targetPhrase}`);
+            } else {
+                speakText(`请找出：${gameActiveWord.character}`);
+            }
+        }
+
+        function handleGameChoice(selectedChar, element) {
+            if (!gameActiveWord) return;
+
+            if (selectedChar === gameActiveWord.character) {
+                playSuccessSound();
+                element.className = "h-14 sm:h-16 text-2xl sm:text-3xl font-black text-white rounded-2xl bg-emerald-500 border-2 border-emerald-600 shadow-sm flex items-center justify-center select-none animate-bounce";
+                gameScore++;
+                showToast("答对啦！太棒了！ 🎉", "success");
+                
+                setTimeout(() => {
+                    advanceGameRound();
+                }, 1000);
+            } else {
+                playFailSound();
+                element.className = "h-14 sm:h-16 text-2xl sm:text-3xl font-black text-white rounded-2xl bg-rose-500 border-2 border-rose-600 shadow-sm flex items-center justify-center select-none";
+                showToast("不对哦，仔细听听发音再找一找吧 🐾", "error");
+                setTimeout(() => {
+                    element.className = "h-14 sm:h-16 text-2xl sm:text-3xl font-black text-slate-800 rounded-2xl bg-white hover:bg-violet-50 border-2 border-violet-100 shadow-sm flex items-center justify-center select-none transition-all";
+                }, 1000);
+            }
+        }
+
+        function advanceGameRound() {
+            if (gameRound < totalRounds) {
+                gameRound++;
+                updateGameScores();
+                setupGameRound();
+            } else {
+                showToast(`挑战完成！您的得分：${gameScore}/10 🌟`, "success");
+                playLevelUpSound();
+                
+                const modal = document.createElement('div');
+                modal.className = "fixed inset-0 bg-black/60 z-50 flex items-center justify-center backdrop-blur-xs p-4";
+                modal.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 max-w-sm text-center shadow-2xl border-4 border-violet-400">
+                        <span class="text-6xl">🏆</span>
+                        <h4 class="text-2xl font-black text-indigo-900 mt-4">找字王挑战成功！</h4>
+                        <p class="text-md text-slate-600 mt-2">太了不起了，你今天找到了 <span class="text-rose-500 font-black">${gameScore}</span> 个汉字！</p>
+                        <button onclick="closeCongratsModal(this)" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-2xl font-bold shadow-md transition-all text-sm">
+                            继续找字魔法 🪄
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+        }
+
+        function closeCongratsModal(button) {
+            button.closest('.fixed').remove();
+            startNewGame();
+        }
+
+        function updateGameScores() {
+            document.getElementById('game-score').textContent = gameScore;
+            document.getElementById('game-round').textContent = gameRound;
+        }
+
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSuccessSound() {
+            initAudioContext();
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            
+            gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.45);
+        }
+
+        function playFailSound() {
+            initAudioContext();
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(150, audioContext.currentTime);
+            osc.frequency.setValueAtTime(100, audioContext.currentTime + 0.15);
+            
+            gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.35);
+        }
+
+        function playLevelUpSound() {
+            initAudioContext();
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(392.00, audioContext.currentTime); 
+            osc.frequency.setValueAtTime(523.25, audioContext.currentTime + 0.08); 
+            osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.16); 
+            osc.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.24); 
+            osc.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.32); 
+            
+            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start();
+            osc.stop(audioContext.currentTime + 0.65);
+        }
+
+        function renderWritingCharactersList(lesson) {
+            const container = document.getElementById('writing-char-list');
+            container.innerHTML = '';
+
+            const list = lesson.writingCharacters || [];
+            list.forEach((char, i) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectWritingCharacter(char);
+                btn.id = `write-btn-${char}`;
+                btn.className = `p-4 text-3xl font-black rounded-2xl border-2 transition-all flex items-center justify-center shadow-sm select-none ${
+                    i === 0 ? 'bg-rose-500 text-white border-rose-600 font-black scale-105 shadow-md' : 'bg-white hover:bg-rose-50 text-slate-800 border-slate-200 hover:border-rose-200'
+                }`;
+                btn.textContent = char;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectWritingCharacter(char) {
+            document.querySelectorAll('[id^="write-btn-"]').forEach(btn => {
+                btn.className = "p-4 text-3xl font-black rounded-2xl bg-white hover:bg-rose-50 text-slate-800 border-2 border-slate-200 hover:border-rose-200 transition-all flex items-center justify-center shadow-sm select-none";
+            });
+            const activeBtn = document.getElementById(`write-btn-${char}`);
+            if (activeBtn) {
+                activeBtn.className = "p-4 text-3xl font-black rounded-2xl bg-rose-500 text-white border-2 border-rose-600 shadow-md transition-all flex items-center justify-center select-none scale-105";
+            }
+
+            initStrokeWriter(char);
+        }
+
+        function initStrokeWriter(char) {
+            const container = document.getElementById('stroke-canvas-container');
+            container.innerHTML = ''; 
+
+            const target = document.createElement('div');
+            target.id = 'hanzi-writer-target';
+            target.className = 'border-4 border-rose-200 rounded-3xl bg-white shadow-md inline-block relative overflow-hidden';
+            target.style.width = '240px';
+            target.style.height = '240px';
+            container.appendChild(target);
+
+            // Red dashed Tian Zi Ge (田字格) overlay template
+            const svgGuidelines = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" style="position:absolute; top:0; left:0; pointer-events:none; z-index:1;">
+                <line x1="0" y1="120" x2="240" y2="120" stroke="#fecaca" stroke-dasharray="6,6" stroke-width="2"/>
+                <line x1="120" y1="0" x2="120" y2="240" stroke="#fecaca" stroke-dasharray="6,6" stroke-width="2"/>
+                <line x1="0" y1="0" x2="240" y2="240" stroke="#fee2e2" stroke-dasharray="10,10" stroke-width="1.5"/>
+                <line x1="240" y1="0" x2="0" y2="240" stroke="#fee2e2" stroke-dasharray="10,10" stroke-width="1.5"/>
+                <rect x="2" y="2" width="236" height="236" rx="20" fill="none" stroke="#fca5a5" stroke-width="4" opacity="0.3"/>
+            </svg>`;
+            target.insertAdjacentHTML('beforeend', svgGuidelines);
+
+            try {
+                window.activeWriter = HanziWriter.create('hanzi-writer-target', char, {
+                    width: 240,
+                    height: 240,
+                    padding: 18,
+                    showOutline: true,
+                    strokeColor: '#1e293b',
+                    radicalColor: '#ef4444', // Highlight radical in Red
+                    strokeAnimationSpeed: 1,
+                    delayBetweenStrokes: 450,
+                    showCharacter: true
+                });
+
+                setTimeout(() => {
+                    window.activeWriter.animateCharacter();
+                }, 500);
+
+            } catch (err) {
+                console.error("HanziWriter failed to load on target:", err);
+            }
+        }
+
+        function triggerStrokeAnimate() {
+            if (window.activeWriter) {
+                window.activeWriter.animateCharacter();
+            }
+        }
+
+        function triggerStrokeLoop() {
+            if (window.activeWriter) {
+                window.activeWriter.loopCharacterAnimation();
+            }
+        }
+
+        function startTracingMode() {
+            if (window.activeWriter) {
+                try {
+                    window.activeWriter.cancelQuiz();
+                } catch (e) {
+                    console.warn("Cleaned up quiz error: ", e);
+                }
+                
+                window.activeWriter.quiz({
+                    onComplete: function(summary) {
+                        showToast("写的太棒了！送你一朵小红花 🌸", "success");
+                        playSuccessSound();
+                    }
+                });
+                showToast("屏幕书空已开启，请按红线顺序描红", "success");
+            }
+        }
+
+        function resetWritingCharacter() {
+            if (window.activeWriter) {
+                try {
+                    window.activeWriter.cancelQuiz();
+                } catch (e) {
+                    console.warn("Cleaned up quiz safely: ", e);
+                }
+                window.activeWriter.showCharacter();
+                window.activeWriter.animateCharacter();
+            }
+        }
+
+        async function handleMultipleImagesSelected(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            const remainingSlots = 3 - selectedOcrImages.length;
+            if (files.length > remainingSlots) {
+                showToast(`最多只能上传 3 张课本图片，当前还可以添加 ${remainingSlots} 张。`, "warning");
+            }
+
+            const filesToProcess = files.slice(0, remainingSlots);
+
+            for (const file of filesToProcess) {
+                try {
+                    const base64 = await fileToBase64(file);
+                    selectedOcrImages.push(base64);
+                } catch (err) {
+                    console.error("Error reading file:", err);
+                    showToast("读取图片失败，请重试！", "error");
+                }
+            }
+
+            renderImagePreviews();
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const mimeType = file.type;
+                if (!mimeType.startsWith('image/')) {
+                    reject(new Error("Not an image file."));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderImagePreviews() {
+            const previewContainer = document.getElementById('image-preview-container');
+            const uploadPrompt = document.getElementById('upload-prompt');
+            const listContainer = document.getElementById('previews-grid-list');
+            const submitBtn = document.getElementById('ai-submit-btn');
+
+            if (selectedOcrImages.length === 0) {
+                previewContainer.classList.add('hidden');
+                uploadPrompt.classList.remove('hidden');
+                document.getElementById('ocr-image-input').value = '';
+                return;
+            }
+
+            uploadPrompt.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            listContainer.innerHTML = '';
+
+            selectedOcrImages.forEach((imgSrc, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "relative group border-2 border-emerald-200 rounded-xl overflow-hidden bg-white shadow-xs w-24 h-24 flex items-center justify-center";
+                wrapper.innerHTML = `
+                    <img src="${imgSrc}" class="max-w-full max-h-full object-cover">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <button onclick="removeSelectedImage(${idx})" class="bg-rose-500 hover:bg-rose-600 text-white w-7 h-7 rounded-full flex items-center justify-center shadow transition-all" title="删除此页">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <span class="absolute top-1 left-1 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-xs">第 ${idx + 1} 页</span>
+                `;
+                listContainer.appendChild(wrapper);
+            });
+
+            // Handle Add More button visibility
+            const addMoreTrigger = document.getElementById('add-more-trigger');
+            if (selectedOcrImages.length < 3) {
+                addMoreTrigger.classList.remove('hidden');
+            } else {
+                addMoreTrigger.classList.add('hidden');
+            }
+
+            if (submitBtn) {
+                submitBtn.innerHTML = `🚀 AI 一键合并提取 (${selectedOcrImages.length}页)`;
+            }
+        }
+
+        function removeSelectedImage(index) {
+            selectedOcrImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        function cancelImagePreview() {
+            selectedOcrImages = [];
+            document.getElementById('ocr-image-input').value = '';
+            const ocrMore = document.getElementById('ocr-image-input-more');
+            if (ocrMore) ocrMore.value = '';
+            renderImagePreviews();
+        }
+
+        async function triggerAIOcr() {
+            if (selectedOcrImages.length === 0) {
+                showToast("请先拍照或上传至少一张课文图片！", "warning");
+                return;
+            }
+
+            const loader = document.getElementById('ai-loading-modal');
+            loader.classList.remove('hidden');
+
+            try {
+                const parts = [
+                    {
+                        text: `你是一位优秀的小学一年级语文老师。请帮我分析上传的这 1 到 3 张教材图片（它们按顺序对应同一篇课文页面）。请按页码顺序合并提取其中的课文内容、认读生字以及需要练习书写的生字。
+你必须严格按照以下的JSON Schema规范返回数据。
+认读生字对应的是带有拼音格子的生字部分（带有pinyin字标的表格格内）；
+我会写字对应的是图片最下端没有拼音指示、只在单排红线格子中的生字。
+
+【提取规则】：
+- title: 提取整篇课件标题（例如图片1上的标题）。
+- sentences: 顺序提取并合并所有页面上的课文句子，不要漏掉任何一行（合并各张图片中的句子），不带拼音，作为数组列表。
+- vocabulary: 数组结构。对于所有页面提取出的认读生字，提取对应汉字、声母韵母声调（拼音，不带声调数字，采用标准音调字符如kāi、bà等）。为你提取的每一个生字生成一个贴切、积极的一年级简单双字构词，以及一个字句简单的童趣例句（例句不带拼音，确保一年级阅读通顺）。请去除重复的生字，保持列表简洁。
+- writingCharacters: 数组，顺序合并最底部没有拼音、用于练习书写的单字列表（例如：["开", "回", "哥", "姐", "声"]）。
+`
+                    }
+                ];
+
+                // Append all selected images to parts
+                selectedOcrImages.forEach(imgBase64 => {
+                    const base64CleanData = imgBase64.split(',')[1];
+                    parts.push({
+                        inlineData: {
+                            mimeType: "image/jpeg",
+                            data: base64CleanData
+                        }
+                    });
+                });
+                
+                const apiKey = ""; // Left blank for environment credentials
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: parts
+                        }
+                    ],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                title: { type: "STRING" },
+                                sentences: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                },
+                                vocabulary: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            character: { type: "STRING" },
+                                            pinyin: { type: "STRING" },
+                                            phrase: { type: "STRING" },
+                                            sentence: { type: "STRING" }
+                                        },
+                                        required: ["character", "pinyin", "phrase", "sentence"]
+                                    }
+                                },
+                                writingCharacters: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                }
+                            },
+                            required: ["title", "sentences", "vocabulary", "writingCharacters"]
+                        }
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Gemini Gateway API call failed.");
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (!candidate || !candidate.content?.parts?.[0]?.text) {
+                    throw new Error("Invalid output received from multimodal model parser.");
+                }
+
+                const extractedJsonText = candidate.content.parts[0].text;
+                const newLessonData = JSON.parse(extractedJsonText);
+
+                newLessonData.id = "lesson_" + Date.now();
+                
+                // Firestore Cloud Storage Hook
+                if (db) {
+                    const { doc, setDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    const targetDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'lessons', newLessonData.id);
+                    await setDoc(targetDocRef, newLessonData);
+                    showToast("已成功上传并同步至云端储存 🌟", "success");
+                }
+
+                lessons.push(newLessonData);
+                saveLessonsToLocal();
+
+                renderLessonSelector();
+                cancelImagePreview();
+                showToast("全新多页互动教材包导入成功！📖", "success");
+
+                const targetIdx = lessons.findIndex(l => l.id === newLessonData.id);
+                if (targetIdx !== -1) {
+                    loadLesson(targetIdx);
+                    document.getElementById('lesson-selector').value = targetIdx;
+                    switchTab('reading');
+                }
+
+            } catch (err) {
+                console.error("AI Image analysis failed:", err);
+                showToast("AI分析多图教材失败，请检查网络并重试", "error");
+            } finally {
+                loader.classList.add('hidden');
+            }
+        }
+
+        function renderLessonManagementList() {
+            const container = document.getElementById('lesson-management-list');
+            container.innerHTML = '';
+
+            lessons.forEach((l, index) => {
+                const card = document.createElement('div');
+                card.className = "flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-200 text-xs shadow-xs";
+                
+                const isDefault = l.id === "default-seed";
+                
+                card.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">📁</span>
+                        <div>
+                            <span class="font-bold text-slate-700">${l.title}</span>
+                            <p class="text-[10px] text-slate-400">含 ${l.vocabulary.length} 个生字 • ${l.writingCharacters ? l.writingCharacters.length : 0}个书写字</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="loadLesson(${index}); switchTab('reading')" class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-xl border border-emerald-100 font-bold hover:bg-emerald-100 transition-all">
+                            教学
+                        </button>
+                        ${!isDefault ? `
+                            <button onclick="deleteLesson('${l.id}', ${index})" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-xl border border-rose-100 font-bold hover:bg-rose-100 transition-all">
+                                删除
+                            </button>
+                        ` : '<span class="text-[10px] text-slate-300 font-bold px-2 py-1.5">系统内置</span>'}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function deleteLesson(lessonId, index) {
+            if (lessonId === "default-seed") return;
+            
+            if (db) {
+                try {
+                    const { doc, deleteDoc } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lessons', lessonId);
+                    await deleteDoc(docRef);
+                } catch(e) {
+                    console.error("Firestore database deletion error:", e);
+                }
+            }
+
+            lessons.splice(index, 1);
+            saveLessonsToLocal();
+            renderLessonSelector();
+            loadLesson(0);
+            document.getElementById('lesson-selector').value = 0;
+            showToast("课件卸载成功", "success");
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-emerald-500 text-white";
+            let icon = "fa-check-circle";
+            if (type === "warning") {
+                bgClass = "bg-amber-500 text-white";
+                icon = "fa-exclamation-triangle";
+            } else if (type === "error") {
+                bgClass = "bg-rose-600 text-white";
+                icon = "fa-times-circle";
+            }
+
+            toast.className = `flex items-center gap-2 px-4 py-3 rounded-2xl shadow-lg ${bgClass} font-bold text-xs transform translate-y-2 opacity-0 transition-all duration-300 select-none`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-sm"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
